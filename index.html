@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Interactive Joke Generator</title>
+    <style>
+      :root {
+        --bg-light: #f9f9fb;
+        --bg-purple: #6b21a8;
+        --text-dark: #1e1b4b;
+        --card: #ffffff;
+        --muted: #6b7280;
+        --accent: #8b5cf6;
+        --shadow: rgba(0, 0, 0, 0.1);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(120deg, var(--bg-light), var(--bg-purple));
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      .container {
+        width: 90%;
+        max-width: 650px;
+        background: var(--card);
+        border-radius: 20px;
+        box-shadow: 0 10px 30px var(--shadow);
+        padding: 2rem;
+        text-align: center;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .container:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+      }
+
+      h1 {
+        font-size: 1.8rem;
+        margin-bottom: 1.2rem;
+        color: var(--accent);
+      }
+
+      #joke {
+        font-size: 1.3rem;
+        line-height: 1.5;
+        margin: 1.2rem 0;
+        min-height: 80px;
+        transition: 0.3s ease;
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      #joke.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      button {
+        background: var(--accent);
+        border: none;
+        color: white;
+        padding: 10px 18px;
+        border-radius: 25px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.25s ease;
+      }
+
+      button:hover {
+        background: #7c3aed;
+        transform: scale(1.05);
+      }
+
+      .category-list {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 1.2rem;
+        flex-wrap: wrap;
+      }
+
+      .chip {
+        background: rgba(139, 92, 246, 0.1);
+        border: 1px solid rgba(139, 92, 246, 0.4);
+        padding: 6px 12px;
+        border-radius: 20px;
+        color: var(--accent);
+        cursor: pointer;
+        transition: background 0.3s ease;
+      }
+
+      .chip:hover,
+      .chip.active {
+        background: var(--accent);
+        color: white;
+      }
+
+      footer {
+        margin-top: 2rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>😂 Random Joke Generator</h1>
+      <p style="font-size: 1.1rem; color: var(--muted); margin-bottom: 1rem">
+        Choose which category of joke you want 👇
+      </p>
+      <div class="category-list">
+        <div class="chip active" data-cat="any">Any</div>
+        <div class="chip" data-cat="dad">Dad</div>
+        <div class="chip" data-cat="programming">Programming</div>
+        <div class="chip" data-cat="knock-knock">Knock Knock</div>
+      </div>
+      <div id="joke">Click below to get your first laugh!</div>
+      <div class="buttons">
+        <button id="newJoke">New Joke</button>
+        <button id="copyJoke">Copy</button>
+        <button id="saveJoke">Save</button>
+        <button id="showSaved">Show Saved</button>
+      </div>
+      <footer>Press <strong>Spacebar</strong> to get a new joke 🎉</footer>
+    </div>
+    <script>
+      const jokes = {
+        any: [
+          "I told my wife she was drawing her eyebrows too high. She looked surprised!",
+          "Why don’t skeletons fight each other? They don’t have the guts.",
+          "Parallel lines have so much in common. It’s a shame they’ll never meet.",
+        ],
+        dad: [
+          "I'm reading a book about anti-gravity. It's impossible to put down.",
+          "What do you call fake spaghetti? An impasta!",
+        ],
+        programming: [
+          "Why do programmers prefer dark mode? Because light attracts bugs.",
+          "There are 10 types of people: those who understand binary and those who don’t.",
+        ],
+        "knock-knock": [
+          "Knock knock. Who’s there? Cows go. Cows go who? No silly, cows go moo!",
+          "Knock knock. Who’s there? Lettuce. Lettuce who? Lettuce in, it’s cold out here!",
+        ],
+      };
+
+      let activeCat = "any";
+      const jokeEl = document.getElementById("joke");
+
+      function newJoke() {
+        const arr = jokes[activeCat];
+        const random = arr[Math.floor(Math.random() * arr.length)];
+        jokeEl.classList.remove("show");
+        setTimeout(() => {
+          jokeEl.textContent = random;
+          jokeEl.classList.add("show");
+        }, 100);
+      }
+
+      document.getElementById("newJoke").addEventListener("click", newJoke);
+      document.getElementById("copyJoke").addEventListener("click", () => {
+        navigator.clipboard.writeText(jokeEl.textContent);
+        alert("Joke copied to clipboard!");
+      });
+      document.getElementById("saveJoke").addEventListener("click", () => {
+        const saved = JSON.parse(localStorage.getItem("jokes") || "[]");
+        saved.push(jokeEl.textContent);
+        localStorage.setItem("jokes", JSON.stringify(saved));
+        alert("Joke saved!");
+      });
+      document.getElementById("showSaved").addEventListener("click", () => {
+        const saved = JSON.parse(localStorage.getItem("jokes") || "[]");
+        if (!saved.length) return alert("No saved jokes yet!");
+        alert("Saved Jokes:\n\n" + saved.join("\n\n"));
+      });
+      document.querySelectorAll(".chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          document
+            .querySelectorAll(".chip")
+            .forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          activeCat = chip.dataset.cat;
+          newJoke();
+        });
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space") {
+          e.preventDefault();
+          newJoke();
+        }
+      });
+    </script>
+  </body>
+</html>
